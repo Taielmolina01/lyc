@@ -376,7 +376,39 @@ Usamos un **chunk** para almacenar una **porción entera de bytecode**: las inst
 
 **Es común que una implementación tenga múltiples representaciones intermedias**: hay compiladores que lo hacen en múltiples pasadas, para hacer uso del contexto entero del programa ya parseado y optimizar con eso el código a generar. Van de tokens a AST, analizan el AST y de AST a bytecode.
 
+### Pratt Parser
 
+Se implemente al algoritmo **Vaughan Pratt’s top-down operator precedence parsing**.
+
+Frente a las ideas imperativas de antes, un Pratt parser es más declarativo: se basa en matchear las reglas contra una tabla de funciones.
+
+La idea principal es tener una tabla donde almaceno como cada tipo de token mapea a sus funciones de parseo y las precedencias que utilizan, según el tipo de operador
+
+```
+expression     → literal | unary | binary | grouping ;
+literal        → NUMBER ;
+unary          → "-" expression ;
+grouping       → "(" expression ")" ;
+binary         → expression operator expression ;
+operator       → ( "+"  | "-" | "*" | "/" ) ;
+
+class Precedence(Enum):
+   # de menor a mayor precedencia
+   PREC_NONE = 0
+   PREC_TERM = 1  # +, -
+   PREC_FACTOR = 2  # *, /
+   PREC_UNARY = 3  # -
+   PREC_PRIMARY = 4  # (expr), number
+```
+
+La ejecución es lo que venimos haciendo: un while True con un switch gigante
+
+- Tengo un puntero a la instrucción a ejecutar
+- La consumo y me fijo que tipo de instrucción es
+- Ejecuto la lógica correspondiente
+- Continuo el bucle
+
+Básicamente es tener el chunk cargado en memoria, el instruction pointer y el stack, e ir guardando los resultados en el stack para luego ir poppeando para eventualmente volver a consumir eso.
 
 ## Optimizaciones
 
